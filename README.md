@@ -1,79 +1,67 @@
 # Murmur
 
-**Cut a WAV file down on your phone, without sending it anywhere.**
+Trim a WAV file down to the part you want, on the phone, without uploading it anywhere. Open the file, drag the two ends of the waveform, save.
 
-![Murmur](screenshot.png)
+**[العربية ↓](#العربية)**
 
-Murmur opens a `.wav` recording, shows its waveform, and saves only the part you keep. Voice memos, screen recordings, samples — trimmed on the device, in memory, with no upload, no account and no `INTERNET` permission.
-
-## Who it is for
-
-- You recorded something on the phone and only need the useful thirty seconds of it.
-- A meeting, a note to self, a riff, a sound effect — and you want the cut without installing a full audio suite.
-- You would rather not hand the recording to a website that "processes audio in the cloud".
-
-## Install
-
-1. Download `murmur-1.0.0.apk` from the [Releases page](../../releases).
-2. Open it on the phone and allow installing from that source when Android asks.
-3. Install, open, tap **Open** and pick a `.wav`.
-
-Requires Android 7.0 (API 24) or newer. Signed APK, so later versions install over this one.
+![Murmur trim screen](docs/screenshot-1.png)
 
 ## What it does
 
-- **Reads** WAV files: PCM 8/16/24/32-bit, 32-bit float, mono or multi-channel, including `WAVE_FORMAT_EXTENSIBLE` headers and files with extra chunks (`LIST` and friends) before the audio data.
-- **Shows** the waveform as a min/max envelope, with the kept range highlighted and the dropped range greyed out.
-- **Trims** with a start and end handle, snapped to the exact frame; **Keep all** resets the selection.
-- **Saves** the cut as 16-bit PCM WAV at the original sample rate and channel count, through the system save dialog.
-- **Limits, on purpose:** files up to 32 MB, because the whole file is held in memory.
+- Reads PCM WAV files: 8, 16, 24 and 32-bit, 32-bit float, and the WAVE_FORMAT_EXTENSIBLE wrapper around them.
+- Draws the waveform, with the part you are keeping in colour and the rest faded out.
+- One range slider for both ends, with start and end times and the kept length spelled out.
+- Saves a 16-bit WAV — the format every player opens — and nothing else is written to the file.
+- No `INTERNET` permission, no account, no analytics.
 
-## Privacy
+## Install
 
-- No `INTERNET` permission in the manifest.
-- No analytics, no crash reporting, no third-party libraries.
-- `android:allowBackup="false"`.
-- The audio is read through the system file picker, trimmed in memory, and written only to the file you choose.
+1. Download `murmur-1.1.0.apk` from the [latest release](https://github.com/mkprimestudio/murmur/releases/latest).
+2. Open it on the phone (Android 7.0 / API 24 or newer) and allow installing from this source when Android asks.
+3. Pick a WAV, move the ends, save.
 
-## Not in 1.0.0 (honestly)
+The APK is signed with the MK Prime Studio release key, so it installs over the previous version.
 
-- **WAV only.** MP3, M4A/AAC, OGG and FLAC are not decoded yet — Murmur tells you so instead of failing silently. (Voice memos recorded as `.m4a` need converting first.)
-- No playback preview of the selection.
-- No fade in/out, no gain, no normalisation, no multi-cut editing.
-- No waveform zoom: the whole file is always in view.
-
-## Build it yourself
-
-Requirements: JDK 17, Android SDK with `build-tools;34.0.0` and `platforms;android-34`.
+## Build from source
 
 ```bash
-./build.sh                                                                 # unsigned
-KS=/path/to/key.jks ALIAS=alias KS_PASS_FILE=/path/to/password ./build.sh  # signed
+git clone https://github.com/mkprimestudio/murmur.git
+cd murmur
+gradle assembleDebug   # Gradle 8.7 + JDK 17
 ```
 
-No Gradle, no AndroidX, no dependency downloads: `aapt2` → `javac` → `d8` → `zipalign` → `apksigner`.
+Kotlin + Jetpack Compose (Material 3). The WAV reader and writer are plain Java in `app/src/main/java/app/murmur/WavFile.java`, covered by JVM tests (`gradle test`).
 
-### Tests
+## Changelog
 
-The WAV reader, slicer and writer are plain Java (`src/app/murmur/WavFile.java`), tested on a desktop JVM — 28 checks covering headers, 8/16/24-bit and float samples, clipping, interleaving, slicing edges, round trips, extra chunks, and rejecting what is not a WAV:
-
-```bash
-javac -d out src/app/murmur/WavFile.java tests/WavFileTest.java
-java -cp out WavFileTest
-```
-
-The screen is tested with Robolectric, which starts the real activity, loads a synthetic clip and renders the view tree with Android's graphics stack:
-
-```bash
-cd uitest && gradle test
-```
-
-## What was and was not tested
-
-- **Tested:** 28 JVM checks on the audio pipeline; Robolectric starts the activity, loads a clip and renders the screen (the screenshot above is that render, not a mockup).
-- **Checked statically:** manifest (`app.murmur`, versionCode 1, minSdk 24, targetSdk 34, no permissions), launcher activity, signature (v2 + v3 via `apksigner verify`).
-- **Not tested:** opening and saving real files on a physical device — the build machine has no emulator. If a file misbehaves, open an issue with the file's format details.
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT © Mohamed Kamal
+
+---
+
+## العربية
+
+# Murmur — قص ملفات WAV
+
+قصّ ملف WAV على الجزء اللي عايزه، على الموبايل، من غير ما ترفعه لأي مكان. افتح الملف، حرّك طرفي الموجة، واحفظ.
+
+**المميزات**
+
+- بيقرا ملفات WAV من نوع PCM: 8 و16 و24 و32 بت، و32 بت float، وملفات WAVE_FORMAT_EXTENSIBLE.
+- بيرسم الموجة كلها، والجزء اللي هتحتفظ بيه بلون والباقي باهت.
+- سلايدر واحد بيحرّك الطرفين، وتحته وقت البداية والنهاية وطول المقطع بكلام واضح.
+- بيحفظ WAV 16 بت — الصيغة اللي كل مشغّل بيفتحها.
+- مفيش صلاحية `INTERNET`، ولا حساب، ولا تحليلات.
+
+**التثبيت**
+
+1. نزّل `murmur-1.1.0.apk` من [آخر إصدار](https://github.com/mkprimestudio/murmur/releases/latest).
+2. افتحه على أندرويد 7.0 (API 24) أو أحدث، واسمح بالتثبيت من المصدر.
+3. اختار ملف WAV، حرّك الأطراف، واحفظ.
+
+**البناء من المصدر:** `gradle assembleDebug` (Gradle 8.7 + JDK 17). قارئ وكاتب الـWAV في `WavFile.java` ومغطى باختبارات.
+
+**الترخيص:** MIT © محمد كمال
